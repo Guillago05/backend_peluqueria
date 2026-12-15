@@ -1,0 +1,26 @@
+# Local development database. Start it with "docker compose up -d".
+# Passwords come from the ".env" file (see .env.example).
+services:
+  db:
+    image: postgres:17
+    environment:
+      # Superuser of the container: only used by the init script; the application never uses it.
+      POSTGRES_PASSWORD: ${DB_ADMIN_PASSWORD:?Missing DB_ADMIN_PASSWORD in .env}
+      DB_MIGRATION_PASSWORD: ${DB_MIGRATION_PASSWORD:?Missing DB_MIGRATION_PASSWORD in .env}
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD:?Missing DB_APP_PASSWORD in .env}
+    ports:
+      # Only reachable from this computer.
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Scripts in this folder run only the first time the volume is created.
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # Checks over TCP: while the init scripts run, the temporary server only listens on a socket.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d peluqueria"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  pgdata:
