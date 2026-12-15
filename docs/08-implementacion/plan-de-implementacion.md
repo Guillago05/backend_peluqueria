@@ -1,7 +1,7 @@
 # Plan de implementación
 ## Sistema de gestión de reservas para peluquería
 
-**Versión:** 0.2
+**Versión:** 0.3
 **Estado:** Aprobado
 **Última actualización:** 15/12/2026
 
@@ -335,3 +335,15 @@ Registradas en la versión 0.2 (15/12/2026). Ninguna cambia una decisión de `do
 | Pruebas ArchUnit | 4 reglas | Las 4 más las 2 de `config`, con `failOnEmptyShould=false` y una prueba que las ejecuta contra clases de ejemplo incorrectas (`src/test/java/fixtures`) | Aún no hay clases en las capas: sin esa prueba las reglas pasarían vacías |
 | Migración | `V001__security_…` (ejemplo de estructura) | `V001__base_crear_esquemas_y_extension.sql`: extensión, siete esquemas y permisos de la cuenta de ejecución | Es la base común a todos los módulos |
 | Roles | Script de roles | Se ejecuta con `psql -v` y `bash` (`set -eo pipefail`, finales de línea LF fijados en `.gitattributes`) | Evita inyección en contraseñas y fallos por CRLF |
+
+## 11. Decisiones de implementación de la fase 2
+
+Registradas en la versión 0.3. Aprobadas por el usuario antes de escribir el código. Ninguna cambia `docs/01` a `docs/07`.
+
+| # | Decisión | Resolución |
+|---|---|---|
+| E1 | Datos de ejemplo en desarrollo | Migración repetible `R__dev_catalog_services.sql` en `db/devdata`, cargada solo con el perfil `dev`. Una versionada `V9xx` haría fallar la validación de Flyway al añadir migraciones posteriores |
+| E2 | `created_at` y `updated_at` | Los informa la aplicación con el `Clock` inyectado; sin `DEFAULT` en la base |
+| E3 | Respuesta de `GET /services` | Lista simple `[{id, name, durationMinutes, price}]`, `price` omitido si no existe, orden alfabético por nombre |
+| E4 | OpenAPI y Swagger UI | springdoc 3.2.1, desactivados por defecto, activos y abiertos en seguridad solo con el perfil `dev` (RNF-096) |
+| E5 | Nombre de la entidad | `HairService`; tabla `catalog.services` |

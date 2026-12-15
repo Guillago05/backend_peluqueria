@@ -34,7 +34,7 @@ class ApplicationStartupIT extends AbstractIntegrationTest {
 	@Test
 	@DisplayName("Everything except the health endpoint is private by default")
 	void everythingElseIsDeniedWithoutAuthentication() throws Exception {
-		mockMvc.perform(get("/api/v1/services")).andExpect(status().isForbidden());
+		mockMvc.perform(get("/api/v1/barbers")).andExpect(status().isForbidden());
 		mockMvc.perform(get("/actuator/env")).andExpect(status().isForbidden());
 	}
 
